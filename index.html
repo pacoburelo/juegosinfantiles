@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌈 Aprende Jugando</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --card-radius: 24px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #ffffff;
+    min-height: 100vh;
+    overflow-x: hidden;
+    color: #000000;
+  }
+
+  /* HEADER */
+  header {
+    background: #000000;
+    padding: 1.5rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before { display: none; }
+  .header-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    color: #ffffff;
+    position: relative;
+    animation: bounce 2s infinite;
+  }
+  .header-sub {
+    color: #ffffff;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-top: 0.3rem;
+    position: relative;
+  }
+  .stars-row {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 0.5rem;
+    position: relative;
+  }
+  .star-icon { font-size: 1.4rem; animation: spin 3s linear infinite; }
+  .star-icon:nth-child(2) { animation-delay: 0.5s; }
+  .star-icon:nth-child(3) { animation-delay: 1s; }
+
+  /* NAV */
+  nav {
+    background: #ffffff;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 1rem 1.5rem;
+    border-bottom: 2px solid #000000;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.95rem;
+    border: 2px solid #000000;
+    border-radius: 50px;
+    padding: 0.5rem 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #000000;
+    background: #ffffff;
+    letter-spacing: 0.5px;
+  }
+  .nav-btn:hover { background: #000000; color: #ffffff; transform: translateY(-2px) scale(1.05); }
+  .nav-btn.active { background: #000000; color: #ffffff; transform: scale(1.08); }
+  .nb1,.nb2,.nb3,.nb4,.nb5,.nb6 { background: #ffffff; color: #000000; }
+  .nb1:hover,.nb2:hover,.nb3:hover,.nb4:hover,.nb5:hover,.nb6:hover,
+  .nb1.active,.nb2.active,.nb3.active,.nb4.active,.nb5.active,.nb6.active {
+    background: #000000; color: #ffffff;
+  }
+
+  /* SECTIONS */
+  section { display: none; padding: 2rem 1.5rem; max-width: 900px; margin: 0 auto; }
+  section.active { display: block; }
+
+  .section-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+    color: #000000;
+  }
+
+  /* MEMORY GAME */
+  .memory-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+  .memory-card {
+    aspect-ratio: 1;
+    border-radius: 16px;
+    cursor: pointer;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.5s;
+  }
+  .memory-card.flipped { transform: rotateY(180deg); }
+  .memory-card.matched { opacity: 0.4; cursor: default; }
+  .card-front, .card-back {
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    backface-visibility: hidden;
+    border: 2px solid #000000;
+  }
+  .card-back {
+    background: #000000;
+    font-size: 1.5rem;
+    color: #ffffff;
+    transform: rotateY(180deg);
+  }
+  .card-front {
+    background: #ffffff;
+  }
+  .game-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 1.2rem;
+  }
+  .stat-box {
+    text-align: center;
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 0.8rem 1.5rem;
+    border: 2px solid #000000;
+  }
+  .stat-num { font-family: 'Fredoka One', cursive; font-size: 1.8rem; color: #000000; }
+  .stat-label { font-size: 0.8rem; color: #000000; font-weight: 600; text-transform: uppercase; }
+
+  /* QUIZ */
+  .quiz-progress-bar {
+    background: #dddddd;
+    border-radius: 20px;
+    height: 12px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    border: 1px solid #000000;
+  }
+  .quiz-progress-fill {
+    height: 100%;
+    border-radius: 20px;
+    background: #000000;
+    transition: width 0.4s ease;
+  }
+  .quiz-question {
+    background: #ffffff;
+    border-radius: var(--card-radius);
+    padding: 2rem;
+    border: 2px solid #000000;
+    text-align: center;
+    margin-bottom: 1.2rem;
+  }
+  .quiz-emoji { font-size: 4rem; margin-bottom: 0.5rem; }
+  .quiz-q-text {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    color: #000000;
+    margin-bottom: 0.5rem;
+  }
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .quiz-opt {
+    background: #ffffff;
+    border: 2px solid #000000;
+    border-radius: 16px;
+    padding: 1rem;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #000000;
+  }
+  .quiz-opt:hover { background: #000000; color: #ffffff; transform: scale(1.03); }
+  .quiz-opt.correct { background: #000000; color: #ffffff; border-color: #000000; }
+  .quiz-opt.wrong { background: #bbbbbb; color: #000000; border-color: #000000; }
+  .quiz-score-display {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    text-align: center;
+    color: #000000;
+    margin-bottom: 1rem;
+  }
+
+  /* DRAWING */
+  #drawCanvas {
+    border-radius: var(--card-radius);
+    cursor: crosshair;
+    display: block;
+    margin: 0 auto;
+    border: 2px solid #000000;
+    background: #ffffff;
+    touch-action: none;
+  }
+  .color-palette {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 1rem 0;
+  }
+  .color-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid transparent;
+    transition: transform 0.2s;
+  }
+  .color-dot:hover, .color-dot.selected { transform: scale(1.2); border-color: #000000; }
+  .brush-sizes {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1rem;
+  }
+  .brush-btn {
+    background: #ffffff;
+    border: 2px solid #000000;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .brush-btn:hover, .brush-btn.selected { background: #000000; }
+  .brush-btn:hover div, .brush-btn.selected div { background: #ffffff !important; }
+  .draw-tools {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 0.8rem;
+  }
+  .draw-btn {
+    background: #ffffff;
+    border: 2px solid #000000;
+    border-radius: 12px;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    color: #000000;
+  }
+  .draw-btn:hover { background: #000000; color: #ffffff; }
+
+  /* MATH GAME */
+  .math-display {
+    background: #ffffff;
+    border-radius: var(--card-radius);
+    padding: 2.5rem;
+    text-align: center;
+    border: 2px solid #000000;
+    margin-bottom: 1.5rem;
+  }
+  .math-equation {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2.5rem, 8vw, 4rem);
+    color: #000000;
+    margin-bottom: 1rem;
+  }
+  .math-input-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    align-items: center;
+  }
+  .math-input {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem;
+    width: 120px;
+    text-align: center;
+    border: 2px solid #000000;
+    border-radius: 16px;
+    padding: 0.5rem;
+    outline: none;
+    color: #000000;
+    background: #ffffff;
+  }
+  .math-input:focus { border-width: 3px; }
+  .math-submit {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    background: #000000;
+    color: #ffffff;
+    border: 2px solid #000000;
+    border-radius: 50px;
+    padding: 0.6rem 2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .math-submit:hover { background: #ffffff; color: #000000; transform: scale(1.05); }
+  .math-level-display {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    color: #000000;
+    margin-bottom: 0.5rem;
+    text-align: center;
+  }
+  .math-feedback {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.5rem;
+    text-align: center;
+    min-height: 2.5rem;
+    color: #000000;
+    transition: all 0.3s;
+  }
+  .math-lives {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+  }
+
+  /* STORY */
+  .story-builder {
+    background: #ffffff;
+    border-radius: var(--card-radius);
+    padding: 1.5rem;
+    border: 2px solid #000000;
+    margin-bottom: 1.5rem;
+    min-height: 180px;
+  }
+  .story-text {
+    font-size: 1.15rem;
+    line-height: 1.8;
+    color: #000000;
+    font-weight: 600;
+  }
+  .story-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+  .story-choice {
+    background: #ffffff;
+    border: 2px solid #000000;
+    border-radius: 16px;
+    padding: 0.9rem;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    transition: all 0.2s;
+    color: #000000;
+    text-align: left;
+  }
+  .story-choice:hover { background: #000000; color: #ffffff; transform: translateY(-2px); }
+  .story-restart-btn {
+    display: block;
+    margin: 0 auto;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    background: #000000;
+    color: #ffffff;
+    border: 2px solid #000000;
+    border-radius: 50px;
+    padding: 0.7rem 2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .story-restart-btn:hover { background: #ffffff; color: #000000; transform: scale(1.05); }
+
+  /* PUZZLE */
+  .puzzle-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    max-width: 360px;
+    margin: 0 auto 1.5rem;
+    background: #000000;
+    border-radius: 12px;
+    padding: 4px;
+    overflow: hidden;
+  }
+  .puzzle-tile {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.5rem;
+    background: #ffffff;
+    border-radius: 8px;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s;
+  }
+  .puzzle-tile:hover { background: #dddddd; }
+  .puzzle-tile.empty { background: #000000; cursor: default; }
+  .puzzle-info {
+    text-align: center;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    color: #000000;
+    margin-bottom: 0.5rem;
+  }
+  .puzzle-win-msg {
+    text-align: center;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.5rem;
+    color: #000000;
+    min-height: 2rem;
+  }
+
+  /* SHARED ELEMENTS */
+  .btn-primary {
+    display: block;
+    width: fit-content;
+    margin: 1rem auto 0;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    border: 2px solid #000000;
+    border-radius: 50px;
+    padding: 0.7rem 2.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #ffffff;
+    background: #000000;
+  }
+  .btn-primary:hover { background: #ffffff; color: #000000; transform: scale(1.05); }
+
+  .trophy-display {
+    text-align: center;
+    font-size: 2.5rem;
+    margin: 0.5rem 0 1.5rem;
+  }
+
+  /* ANIMATIONS */
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  @keyframes pop {
+    0% { transform: scale(0.8); opacity: 0; }
+    80% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes confetti-fall {
+    0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(80px) rotate(360deg); opacity: 0; }
+  }
+  .pop-in { animation: pop 0.4s forwards; }
+
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    pointer-events: none;
+    animation: confetti-fall 1.2s ease-in forwards;
+    z-index: 9999;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-title">🌈 Aprende Jugando</div>
+  <div class="header-sub">¡Juega, descubre y aprende cada día!</div>
+  <div class="stars-row">
+    <span class="star-icon">⭐</span>
+    <span class="star-icon">🌟</span>
+    <span class="star-icon">⭐</span>
+  </div>
+</header>
+
+<nav>
+  <button class="nav-btn nb1 active" onclick="showSection('memory')">🧠 Memoria</button>
+  <button class="nav-btn nb2" onclick="showSection('quiz')">❓ Quiz</button>
+  <button class="nav-btn nb3" onclick="showSection('drawing')">🎨 Dibujo</button>
+  <button class="nav-btn nb4" onclick="showSection('math')">🔢 Mates</button>
+  <button class="nav-btn nb5" onclick="showSection('story')">📖 Cuento</button>
+  <button class="nav-btn nb6" onclick="showSection('puzzle')">🧩 Puzzle</button>
+</nav>
+
+<!-- ══════════ MEMORY ══════════ -->
+<section id="memory" class="active">
+  <div class="section-title">🧠 Juego de Memoria</div>
+  <div class="game-stats">
+    <div class="stat-box">
+      <div class="stat-num" id="mem-moves">0</div>
+      <div class="stat-label">Intentos</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="mem-pairs">0/8</div>
+      <div class="stat-label">Parejas</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="mem-time">0s</div>
+      <div class="stat-label">Tiempo</div>
+    </div>
+  </div>
+  <div class="memory-grid" id="memoryGrid"></div>
+  <button class="btn-primary" onclick="initMemory()">🔄 Nueva Partida</button>
+</section>
+
+<!-- ══════════ QUIZ ══════════ -->
+<section id="quiz">
+  <div class="section-title">❓ Quiz de Animales</div>
+  <div class="quiz-score-display" id="quizScoreDisplay">⭐ Puntos: 0 | Pregunta 1 de 8</div>
+  <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgress" style="width:12.5%"></div></div>
+  <div class="quiz-question" id="quizQuestion">
+    <div class="quiz-emoji" id="quizEmoji">🦁</div>
+    <div class="quiz-q-text" id="quizQText">¿Cargando...</div>
+  </div>
+  <div class="quiz-options" id="quizOptions"></div>
+</section>
+
+<!-- ══════════ DRAWING ══════════ -->
+<section id="drawing">
+  <div class="section-title">🎨 ¡A Pintar!</div>
+  <div class="color-palette" id="colorPalette"></div>
+  <div class="brush-sizes" id="brushSizes"></div>
+  <div class="draw-tools">
+    <button class="draw-btn" id="eraserBtn" onclick="toggleEraser()">🧹 Borrador</button>
+    <button class="draw-btn" onclick="clearCanvas()">🗑️ Limpiar</button>
+    <button class="draw-btn" onclick="downloadDrawing()">💾 Guardar</button>
+    <button class="draw-btn" onclick="fillBg()">🪣 Rellenar</button>
+  </div>
+  <canvas id="drawCanvas" width="600" height="400"></canvas>
+</section>
+
+<!-- ══════════ MATH ══════════ -->
+<section id="math">
+  <div class="section-title">🔢 Desafío Matemático</div>
+  <div class="math-lives" id="mathLives">❤️❤️❤️</div>
+  <div class="math-level-display" id="mathLevel">Nivel 1 — ¡Suma fácil!</div>
+  <div class="math-display">
+    <div class="math-equation" id="mathEq">3 + 4 = ?</div>
+    <div class="math-input-row">
+      <input class="math-input" id="mathInput" type="number" placeholder="?" onkeydown="if(event.key==='Enter')checkMath()">
+      <button class="math-submit" onclick="checkMath()">✓</button>
+    </div>
+  </div>
+  <div class="math-feedback" id="mathFeedback"></div>
+  <div class="game-stats" style="margin-top:1rem">
+    <div class="stat-box">
+      <div class="stat-num" id="mathScore">0</div>
+      <div class="stat-label">Puntos</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="mathStreak">0</div>
+      <div class="stat-label">Racha 🔥</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ STORY ══════════ -->
+<section id="story">
+  <div class="section-title">📖 Cuento Interactivo</div>
+  <div class="story-builder" id="storyDisplay"></div>
+  <div class="story-options" id="storyOptions"></div>
+  <button class="story-restart-btn" onclick="startStory()">🔄 Nuevo Cuento</button>
+</section>
+
+<!-- ══════════ PUZZLE ══════════ -->
+<section id="puzzle">
+  <div class="section-title">🧩 Rompecabezas</div>
+  <div class="puzzle-info" id="puzzleInfo">Movimientos: 0</div>
+  <div class="puzzle-grid" id="puzzleGrid"></div>
+  <div class="puzzle-win-msg" id="puzzleWin"></div>
+  <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
+    <button class="btn-primary" onclick="initPuzzle('animals')">🐾 Animales</button>
+    <button class="btn-primary" onclick="initPuzzle('fruits')">🍎 Frutas</button>
+    <button class="btn-primary" onclick="initPuzzle('space')">🚀 Espacio</button>
+  </div>
+</section>
+
+<script>
+// ─── NAVIGATION ───
+function showSection(id) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ─── CONFETTI ───
+function spawnConfetti(x, y) {
+  const colors = ['#000000','#333333','#555555','#777777','#999999','#ffffff'];
+  for (let i = 0; i < 18; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    c.style.cssText = `left:${x + (Math.random()-0.5)*80}px;top:${y}px;background:${colors[Math.floor(Math.random()*colors.length)]};transform:rotate(${Math.random()*360}deg);animation-delay:${Math.random()*0.3}s`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 1500);
+  }
+}
+
+// ═══════════════════════════════════════════
+// MEMORY GAME
+// ═══════════════════════════════════════════
+const memEmojis = ['🦁','🐯','🦊','🐻','🦋','🐸','🦄','🐙'];
+let memCards=[], memFlipped=[], memMatches=0, memMoves=0, memLocked=false, memTimer=0, memInterval=null;
+
+function initMemory() {
+  const grid = document.getElementById('memoryGrid');
+  const all = [...memEmojis,...memEmojis].sort(()=>Math.random()-0.5);
+  memFlipped=[]; memMatches=0; memMoves=0; memLocked=false;
+  clearInterval(memInterval); memTimer=0;
+  document.getElementById('mem-moves').textContent='0';
+  document.getElementById('mem-pairs').textContent='0/8';
+  document.getElementById('mem-time').textContent='0s';
+
+  grid.innerHTML = '';
+  memCards = all.map((em, i) => {
+    const card = document.createElement('div');
+    card.className = 'memory-card';
+    card.dataset.emoji = em;
+    card.dataset.index = i;
+    card.innerHTML = `<div class="card-front">❓</div><div class="card-back">${em}</div>`;
+    card.addEventListener('click', flipCard);
+    grid.appendChild(card);
+    return card;
+  });
+
+  memInterval = setInterval(() => {
+    memTimer++;
+    document.getElementById('mem-time').textContent = memTimer + 's';
+  }, 1000);
+}
+
+function flipCard() {
+  if (memLocked || this.classList.contains('flipped') || this.classList.contains('matched')) return;
+  if (memFlipped.length === 0) { // start timer on first click
+  }
+  this.classList.add('flipped');
+  memFlipped.push(this);
+  if (memFlipped.length === 2) {
+    memMoves++;
+    document.getElementById('mem-moves').textContent = memMoves;
+    memLocked = true;
+    setTimeout(() => {
+      const [a, b] = memFlipped;
+      if (a.dataset.emoji === b.dataset.emoji) {
+        a.classList.add('matched'); b.classList.add('matched');
+        memMatches++;
+        document.getElementById('mem-pairs').textContent = memMatches + '/8';
+        spawnConfetti(a.getBoundingClientRect().left, a.getBoundingClientRect().top);
+        if (memMatches === 8) {
+          clearInterval(memInterval);
+          setTimeout(() => alert(`🏆 ¡Ganaste en ${memMoves} intentos y ${memTimer} segundos!`), 300);
+        }
+      } else {
+        a.classList.remove('flipped'); b.classList.remove('flipped');
+      }
+      memFlipped = []; memLocked = false;
+    }, 800);
+  }
+}
+initMemory();
+
+// ═══════════════════════════════════════════
+// QUIZ
+// ═══════════════════════════════════════════
+const quizData = [
+  { q:'¿Qué animal es el rey de la selva?', emoji:'🦁', opts:['Elefante','León','Tigre','Gorila'], ans:1 },
+  { q:'¿Cuántas patas tiene una araña?', emoji:'🕷️', opts:['4','6','8','10'], ans:2 },
+  { q:'¿Qué animal hace "miau"?', emoji:'🐱', opts:['Perro','Gato','Pato','Vaca'], ans:1 },
+  { q:'¿Cuál de estos animales puede volar?', emoji:'🦅', opts:['Delfín','Pingüino','Águila','Cocodrilo'], ans:2 },
+  { q:'¿Qué animal tiene trompa?', emoji:'🐘', opts:['Cebra','Elefante','Hipopótamo','León'], ans:1 },
+  { q:'¿De qué color es un flamenco?', emoji:'🦩', opts:['Azul','Verde','Rojo','Rosa'], ans:3 },
+  { q:'¿Qué animal vive en el océano y tiene 8 tentáculos?', emoji:'🐙', opts:['Tiburón','Ballena','Pulpo','Medusa'], ans:2 },
+  { q:'¿Cuál es el animal más rápido del mundo?', emoji:'🐆', opts:['León','Cheetah','Caballo','Aguila'], ans:1 },
+];
+let qIdx=0, qScore=0;
+function loadQuiz() {
+  if (qIdx >= quizData.length) {
+    document.getElementById('quizQuestion').innerHTML = `<div class="quiz-emoji">🏆</div><div class="quiz-q-text">¡Terminaste el quiz!<br>Puntuación: ${qScore}/${quizData.length}</div>`;
+    document.getElementById('quizOptions').innerHTML = `<button class="quiz-opt" style="grid-column:1/-1;background:#e8f8e8;border-color:#6BCB77" onclick="qIdx=0;qScore=0;loadQuiz()">🔄 Jugar de nuevo</button>`;
+    return;
+  }
+  const q = quizData[qIdx];
+  document.getElementById('quizEmoji').textContent = q.emoji;
+  document.getElementById('quizQText').textContent = q.q;
+  document.getElementById('quizProgress').style.width = ((qIdx+1)/quizData.length*100)+'%';
+  document.getElementById('quizScoreDisplay').textContent = `⭐ Puntos: ${qScore} | Pregunta ${qIdx+1} de ${quizData.length}`;
+  const optDiv = document.getElementById('quizOptions');
+  optDiv.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.textContent = opt;
+    btn.onclick = () => {
+      document.querySelectorAll('.quiz-opt').forEach(b => b.onclick = null);
+      if (i === q.ans) {
+        btn.classList.add('correct');
+        qScore++;
+        spawnConfetti(btn.getBoundingClientRect().left, btn.getBoundingClientRect().top);
+      } else {
+        btn.classList.add('wrong');
+        document.querySelectorAll('.quiz-opt')[q.ans].classList.add('correct');
+      }
+      setTimeout(() => { qIdx++; loadQuiz(); }, 1200);
+    };
+    optDiv.appendChild(btn);
+  });
+}
+loadQuiz();
+
+// ═══════════════════════════════════════════
+// DRAWING
+// ═══════════════════════════════════════════
+const canvas = document.getElementById('drawCanvas');
+const ctx = canvas.getContext('2d');
+const colors = ['#000000','#333333','#555555','#777777','#999999','#bbbbbb','#dddddd','#ffffff','#000000','#ffffff','#111111','#eeeeee'];
+const brushes = [{s:4,d:'●'},{s:10,d:'●'},{s:20,d:'●'},{s:36,d:'●'}];
+let drawing=false, curColor='#FF4757', curSize=10, isEraser=false;
+let lastX=0, lastY=0;
+
+function setupCanvas() {
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  const palette = document.getElementById('colorPalette');
+  colors.forEach((c,i) => {
+    const dot = document.createElement('div');
+    dot.className = 'color-dot' + (i===0?' selected':'');
+    dot.style.background = c;
+    dot.style.border = c==='#FFFFFF'?'3px solid #ddd':'3px solid transparent';
+    dot.onclick = () => {
+      document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
+      dot.classList.add('selected');
+      curColor = c; isEraser = false;
+      document.getElementById('eraserBtn').style.background = '';
+    };
+    palette.appendChild(dot);
+  });
+
+  const bDiv = document.getElementById('brushSizes');
+  brushes.forEach((b,i) => {
+    const btn = document.createElement('button');
+    const s = b.s + 10;
+    btn.className = 'brush-btn' + (i===1?' selected':'');
+    btn.style.cssText = `width:${s}px;height:${s}px`;
+    btn.innerHTML = `<div style="width:${b.s}px;height:${b.s}px;border-radius:50%;background:#333"></div>`;
+    btn.onclick = () => {
+      document.querySelectorAll('.brush-btn').forEach(x => x.classList.remove('selected'));
+      btn.classList.add('selected'); curSize = b.s;
+    };
+    bDiv.appendChild(btn);
+  });
+}
+
+function getPos(e) {
+  const r = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / r.width;
+  const scaleY = canvas.height / r.height;
+  if (e.touches) return [(e.touches[0].clientX-r.left)*scaleX,(e.touches[0].clientY-r.top)*scaleY];
+  return [(e.clientX-r.left)*scaleX,(e.clientY-r.top)*scaleY];
+}
+
+canvas.addEventListener('mousedown', e => { drawing=true; [lastX,lastY]=getPos(e); });
+canvas.addEventListener('mousemove', e => {
+  if (!drawing) return;
+  const [x,y]=getPos(e);
+  ctx.beginPath();
+  ctx.strokeStyle = isEraser ? '#ffffff' : curColor;
+  ctx.lineWidth = isEraser ? curSize*2 : curSize;
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.moveTo(lastX,lastY); ctx.lineTo(x,y); ctx.stroke();
+  [lastX,lastY]=[x,y];
+});
+canvas.addEventListener('mouseup', () => drawing=false);
+canvas.addEventListener('mouseleave', () => drawing=false);
+canvas.addEventListener('touchstart', e => { e.preventDefault(); drawing=true; [lastX,lastY]=getPos(e); });
+canvas.addEventListener('touchmove', e => { e.preventDefault(); if(!drawing)return; const[x,y]=getPos(e); ctx.beginPath(); ctx.strokeStyle=isEraser?'#ffffff':curColor; ctx.lineWidth=isEraser?curSize*2:curSize; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.moveTo(lastX,lastY); ctx.lineTo(x,y); ctx.stroke(); [lastX,lastY]=[x,y]; });
+canvas.addEventListener('touchend', () => drawing=false);
+
+function toggleEraser() {
+  isEraser = !isEraser;
+  document.getElementById('eraserBtn').style.background = isEraser ? '#ffe0f0' : '';
+}
+function clearCanvas() {
+  ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+}
+function fillBg() {
+  ctx.fillStyle = curColor;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+}
+function downloadDrawing() {
+  const a = document.createElement('a');
+  a.download = 'mi-dibujo.png';
+  a.href = canvas.toDataURL();
+  a.click();
+}
+setupCanvas();
+
+// Resize canvas to fit screen
+function resizeCanvas() {
+  const maxW = Math.min(600, window.innerWidth - 40);
+  canvas.style.width = maxW + 'px';
+  canvas.style.height = (maxW * 2/3) + 'px';
+}
+resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+
+// ═══════════════════════════════════════════
+// MATH GAME
+// ═══════════════════════════════════════════
+let mathScore=0, mathStreak=0, mathLives=3, mathLevel=1, mathAnswer=0;
+const mathOps = ['+','-','×'];
+
+function genMath() {
+  const maxN = mathLevel <= 2 ? 10 : mathLevel <= 4 ? 20 : 50;
+  const op = mathLevel <= 2 ? '+' : mathOps[Math.floor(Math.random()*(mathLevel<=4?2:3))];
+  let a = Math.floor(Math.random()*maxN)+1;
+  let b = Math.floor(Math.random()*maxN)+1;
+  if (op==='-' && a<b) [a,b]=[b,a];
+  mathAnswer = op==='+' ? a+b : op==='-' ? a-b : a*b;
+  const symb = op==='×'?'×':op;
+  document.getElementById('mathEq').textContent = `${a} ${symb} ${b} = ?`;
+  document.getElementById('mathInput').value='';
+  document.getElementById('mathInput').focus();
+  document.getElementById('mathFeedback').textContent='';
+  const lvlNames=['','¡Suma fácil!','¡Más sumas!','¡Resta!','¡Suma y Resta!','¡Multiplicación!'];
+  document.getElementById('mathLevel').textContent = `Nivel ${mathLevel} — ${lvlNames[Math.min(mathLevel,5)]}`;
+}
+
+function checkMath() {
+  const val = parseInt(document.getElementById('mathInput').value);
+  if (isNaN(val)) return;
+  const fb = document.getElementById('mathFeedback');
+  if (val === mathAnswer) {
+    mathScore += mathLevel * 10;
+    mathStreak++;
+    document.getElementById('mathScore').textContent = mathScore;
+    document.getElementById('mathStreak').textContent = mathStreak;
+    fb.textContent = ['🎉 ¡Correcto!','⭐ ¡Genial!','🌟 ¡Excelente!','🏆 ¡Increíble!'][Math.floor(Math.random()*4)];
+    fb.style.color = '#000000';
+    spawnConfetti(300, 400);
+    if (mathStreak % 3 === 0 && mathLevel < 5) { mathLevel++; }
+    setTimeout(genMath, 800);
+  } else {
+    mathLives--;
+    mathStreak = 0;
+    document.getElementById('mathStreak').textContent = '0';
+    const hearts = '❤️'.repeat(mathLives) + '🖤'.repeat(3-mathLives);
+    document.getElementById('mathLives').textContent = hearts;
+    fb.textContent = `❌ Era ${mathAnswer}. ¡Inténtalo!`;
+    fb.style.color = '#000000';
+    if (mathLives <= 0) {
+      setTimeout(() => {
+        if (confirm(`💔 ¡Game Over! Conseguiste ${mathScore} puntos.\n¿Jugar de nuevo?`)) {
+          mathScore=0; mathStreak=0; mathLives=3; mathLevel=1;
+          document.getElementById('mathScore').textContent='0';
+          document.getElementById('mathStreak').textContent='0';
+          document.getElementById('mathLives').textContent='❤️❤️❤️';
+          genMath();
+        }
+      }, 500);
+    } else {
+      setTimeout(genMath, 1200);
+    }
+  }
+}
+genMath();
+
+// ═══════════════════════════════════════════
+// STORY
+// ═══════════════════════════════════════════
+const storyTree = {
+  text: '🌲 Había una vez un niño llamado Leo que encontró un mapa misterioso en el bosque. El mapa mostraba dos caminos... ¿Cuál elegiría Leo?',
+  choices: [
+    { label: '🏔️ Ir a la montaña de cristal', next: 'mountain' },
+    { label: '🌊 Navegar en el río encantado', next: 'river' }
+  ]
+};
+const storyNodes = {
+  mountain: {
+    text: '⛰️ Leo subió la montaña de cristal. Brillaba con mil colores. En la cima encontró un dragón bebé llamado Chispa que lloraba...',
+    choices: [
+      { label: '🤗 Consolar al dragoncito', next: 'dragon_friend' },
+      { label: '🏃 Correr asustado', next: 'run_away' }
+    ]
+  },
+  river: {
+    text: '🚣 Leo bajó al río encantado. El agua era azul brillante. Una sirena salió del agua y le ofreció dos regalos mágicos...',
+    choices: [
+      { label: '🔮 Elegir la bola de cristal', next: 'crystal_ball' },
+      { label: '🗺️ Elegir el mapa del tesoro', next: 'treasure_map' }
+    ]
+  },
+  dragon_friend: {
+    text: '🐉 Leo consoló a Chispa. El dragoncito se secó las lágrimas y sopló una pequeña llama que iluminó una cueva. ¡Dentro había un cofre lleno de joyas mágicas! Leo y Chispa se hicieron mejores amigos.',
+    choices: [{ label: '🏠 Volver a casa', next: 'end_happy' }]
+  },
+  run_away: {
+    text: '🌟 Leo corrió pero tropezó. Al caer, descubrió que el suelo de cristal era en realidad un espejo mágico que mostraba su mayor deseo: ¡una bicicleta voladora! Cuando tocó el espejo, ¡la bici apareció de verdad!',
+    choices: [{ label: '🚴 Volar a casa en bici', next: 'end_happy' }]
+  },
+  crystal_ball: {
+    text: '🔮 La bola de cristal mostró a Leo dónde vivía su abuela perdida hace años. Leo cruzó el bosque mágico siguiendo la luz de la bola y encontró a su abuela viviendo entre hadas en una casa de flores.',
+    choices: [{ label: '💛 Reunirse con la familia', next: 'end_happy' }]
+  },
+  treasure_map: {
+    text: '🗺️ El mapa llevó a Leo al centro del bosque donde había enterrado un cofre centenario. Dentro encontró semillas mágicas. Las plantó y en segundos creció un árbol enorme con frutas que daban poderes: ¡supervelocidad!',
+    choices: [{ label: '⚡ Usar los poderes', next: 'end_happy' }]
+  },
+  end_happy: {
+    text: '🎉 ¡FIN! Leo llegó a casa con el corazón lleno de alegría. Esa noche, bajo las estrellas, pensó que la aventura más grande de todas siempre empieza con un solo paso valiente. 🌟',
+    choices: []
+  }
+};
+let storyHistory = [];
+
+function startStory() {
+  storyHistory = [];
+  renderStoryNode(storyTree);
+}
+function renderStoryNode(node) {
+  const display = document.getElementById('storyDisplay');
+  const prev = storyHistory.map(t => `<p style="color:#aaa;font-size:0.9rem;margin-bottom:0.8rem">${t}</p>`).join('');
+  display.innerHTML = prev + `<p class="story-text">${node.text}</p>`;
+  const opts = document.getElementById('storyOptions');
+  opts.innerHTML = '';
+  node.choices.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'story-choice';
+    btn.textContent = c.label;
+    btn.onclick = () => {
+      storyHistory.push(node.text);
+      const next = storyNodes[c.next] || { text:'🌟 ¡El cuento continúa en tu imaginación!', choices:[] };
+      renderStoryNode(next);
+    };
+    opts.appendChild(btn);
+  });
+  display.scrollTop = display.scrollHeight;
+}
+startStory();
+
+// ═══════════════════════════════════════════
+// PUZZLE
+// ═══════════════════════════════════════════
+const puzzleThemes = {
+  animals: ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼'],
+  fruits:  ['🍎','🍊','🍋','🍇','🍓','🍑','🍒','🥝'],
+  space:   ['🌍','🌙','⭐','🚀','☀️','🌟','🪐','💫'],
+};
+let puzzleTiles=[], puzzleMoves=0, puzzleTheme='animals';
+
+function initPuzzle(theme) {
+  puzzleTheme = theme;
+  puzzleMoves = 0;
+  document.getElementById('puzzleInfo').textContent = 'Movimientos: 0';
+  document.getElementById('puzzleWin').textContent = '';
+  const emojis = puzzleThemes[theme].slice(0,8);
+  puzzleTiles = [...emojis, ''];
+  for (let i=puzzleTiles.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [puzzleTiles[i],puzzleTiles[j]]=[puzzleTiles[j],puzzleTiles[i]];
+  }
+  renderPuzzle();
+}
+
+function renderPuzzle() {
+  const grid = document.getElementById('puzzleGrid');
+  grid.innerHTML = '';
+  puzzleTiles.forEach((t,i) => {
+    const tile = document.createElement('div');
+    tile.className = 'puzzle-tile' + (t===''?' empty':'');
+    tile.textContent = t;
+    if (t !== '') tile.onclick = () => moveTile(i);
+    grid.appendChild(tile);
+  });
+}
+
+function moveTile(i) {
+  const empty = puzzleTiles.indexOf('');
+  const valid = [i-1,i+1,i-3,i+3];
+  const sameRow = Math.floor(i/3)===Math.floor(empty/3);
+  if ((i-1===empty && sameRow)||(i+1===empty && sameRow)||i-3===empty||i+3===empty) {
+    [puzzleTiles[i],puzzleTiles[empty]]=[puzzleTiles[empty],puzzleTiles[i]];
+    puzzleMoves++;
+    document.getElementById('puzzleInfo').textContent = `Movimientos: ${puzzleMoves}`;
+    renderPuzzle();
+    checkPuzzleWin();
+  }
+}
+
+function checkPuzzleWin() {
+  const target = [...puzzleThemes[puzzleTheme].slice(0,8),''];
+  if (puzzleTiles.join('')===target.join('')) {
+    document.getElementById('puzzleWin').textContent = `🏆 ¡Lo lograste en ${puzzleMoves} movimientos!`;
+    spawnConfetti(300, 500);
+    spawnConfetti(100, 300);
+    spawnConfetti(500, 300);
+  }
+}
+
+initPuzzle('animals');
+</script>
+</body>
+</html>
